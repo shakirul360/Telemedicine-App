@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Telemedicine Care"
+version = "1.0.0"
+id = "artifacts/telemedicine-care"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23563
+
+[services.development]
+run = "pnpm --filter @workspace/telemedicine-care run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/telemedicine-care", "run", "build" ]
+publicDir = "artifacts/telemedicine-care/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23563"
+BASE_PATH = "/"

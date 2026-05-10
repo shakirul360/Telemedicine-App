@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: telemedicine
+    description: Telemedicine operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /telemedicine/departments:
+    get:
+      operationId: listDepartments
+      tags: [telemedicine]
+      summary: List departments
+      responses:
+        "200":
+          description: Departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+  /telemedicine/doctors:
+    get:
+      operationId: listDoctors
+      tags: [telemedicine]
+      summary: List doctors
+      responses:
+        "200":
+          description: Doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+  /telemedicine/doctors/{id}:
+    get:
+      operationId: getDoctor
+      tags: [telemedicine]
+      summary: Get doctor profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Doctor profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "404":
+          description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /telemedicine/emergency-doctors:
+    get:
+      operationId: listEmergencyDoctors
+      tags: [telemedicine]
+      summary: List highlighted emergency doctors
+      responses:
+        "200":
+          description: Emergency doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+  /telemedicine/summary:
+    get:
+      operationId: getTelemedicineSummary
+      tags: [telemedicine]
+      summary: Get service summary
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceSummary"
+  /telemedicine/appointments:
+    post:
+      operationId: createAppointment
+      tags: [telemedicine]
+      summary: Book an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppointmentRequest"
+      responses:
+        "201":
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          description: Invalid appointment request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /telemedicine/appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [telemedicine]
+      summary: Get appointment confirmation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "404":
+          description: Appointment not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /telemedicine/uploads:
+    post:
+      operationId: uploadPrescription
+      tags: [telemedicine]
+      summary: Upload prescription metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadPrescriptionRequest"
+      responses:
+        "201":
+          description: Uploaded prescription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadedPrescription"
+        "400":
+          description: Invalid upload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /telemedicine/payments:
+    post:
+      operationId: createPayment
+      tags: [telemedicine]
+      summary: Simulate payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+      responses:
+        "200":
+          description: Payment confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentConfirmation"
+        "400":
+          description: Invalid payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /telemedicine/consultations:
+    post:
+      operationId: createConsultation
+      tags: [telemedicine]
+      summary: Create video consultation room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConsultationRequest"
+      responses:
+        "200":
+          description: Consultation room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsultationRoom"
+        "400":
+          description: Invalid consultation request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    Department:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        doctorCount:
+          type: integer
+      required: [id, name, description, doctorCount]
+    Doctor:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        specialty:
+          type: string
+        department:
+          type: string
+        experienceYears:
+          type: integer
+        description:
+          type: string
+        qualifications:
+          type: array
+          items:
+            type: string
+        availability:
+          type: array
+          items:
+            type: string
+        emergencyAvailable:
+          type: boolean
+      required:
+        - id
+        - name
+        - specialty
+        - department
+        - experienceYears
+        - description
+        - qualifications
+        - availability
+        - emergencyAvailable
+    ServiceSummary:
+      type: object
+      properties:
+        doctorCount:
+          type: integer
+        departmentCount:
+          type: integer
+        sessionPriceBdt:
+          type: integer
+        averageWaitMinutes:
+          type: integer
+        availableToday:
+          type: integer
+      required:
+        - doctorCount
+        - departmentCount
+        - sessionPriceBdt
+        - averageWaitMinutes
+        - availableToday
+    CreateAppointmentRequest:
+      type: object
+      properties:
+        patientName:
+          type: string
+        phone:
+          type: string
+        doctorId:
+          type: string
+        time:
+          type: string
+        sessionMinutes:
+          type: integer
+          enum: [30, 45, 60]
+      required: [patientName, phone, doctorId, time, sessionMinutes]
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: string
+        patientName:
+          type: string
+        phone:
+          type: string
+        doctorId:
+          type: string
+        doctorName:
+          type: string
+        specialty:
+          type: string
+        time:
+          type: string
+        sessionMinutes:
+          type: integer
+        priceBdt:
+          type: integer
+        status:
+          type: string
+      required:
+        - id
+        - patientName
+        - phone
+        - doctorId
+        - doctorName
+        - specialty
+        - time
+        - sessionMinutes
+        - priceBdt
+        - status
+    UploadPrescriptionRequest:
+      type: object
+      properties:
+        fileName:
+          type: string
+        fileType:
+          type: string
+        fileSize:
+          type: integer
+      required: [fileName, fileType, fileSize]
+    UploadedPrescription:
+      type: object
+      properties:
+        id:
+          type: string
+        fileName:
+          type: string
+        fileType:
+          type: string
+        fileSize:
+          type: integer
+        uploadedAt:
+          type: string
+      required: [id, fileName, fileType, fileSize, uploadedAt]
+    CreatePaymentRequest:
+      type: object
+      properties:
+        appointmentId:
+          type: string
+        amountBdt:
+          type: integer
+        method:
+          type: string
+      required: [appointmentId, amountBdt, method]
+    PaymentConfirmation:
+      type: object
+      properties:
+        id:
+          type: string
+        appointmentId:
+          type: string
+        amountBdt:
+          type: integer
+        method:
+          type: string
+        status:
+          type: string
+        paidAt:
+          type: string
+      required: [id, appointmentId, amountBdt, method, status, paidAt]
+    CreateConsultationRequest:
+      type: object
+      properties:
+        appointmentId:
+          type: string
+        participantName:
+          type: string
+      required: [appointmentId, participantName]
+    ConsultationRoom:
+      type: object
+      properties:
+        roomId:
+          type: string
+        joinUrl:
+          type: string
+        provider:
+          type: string
+      required: [roomId, joinUrl, provider]
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
